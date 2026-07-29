@@ -122,32 +122,70 @@ class _NotificationPageState
               : Colors.lightBlue[50],
 
       appBar: AppBar(
-        backgroundColor: Colors.lightBlue,
-        title: const Text("Notifications"),
+  elevation: 0,
+  centerTitle: true,
+leading: IconButton(
+    icon: const Icon(
+      Icons.arrow_back_ios_new,
+      color: Colors.white,
+    ),
+    onPressed: () {
+      Navigator.pop(context);
+    },
+  ),
+  backgroundColor: Colors.transparent,
 
-        actions: [
-
-          /// READ ALL
-          IconButton(
-            icon: const Icon(Icons.done_all),
-            onPressed: readAll,
-          ),
-
-          /// DELETE ALL
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: deleteAll,
-          ),
+  flexibleSpace: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xff2563EB),
+          Color(0xff06B6D4),
         ],
       ),
+    ),
+  ),
 
+  title: const Text(
+    "Notifications",
+    style: TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+      fontSize: 22,
+    ),
+  ),
+
+  actions: [
+    IconButton(
+      icon: const Icon(
+        Icons.done_all,
+        color: Colors.white,
+      ),
+      onPressed: readAll,
+    ),
+    IconButton(
+      icon: const Icon(
+        Icons.delete,
+        color: Colors.white,
+      ),
+      onPressed: deleteAll,
+    ),
+  ],
+),
       body: notifications.isEmpty
-          ? const Center(
-              child: Text(
-                "No Notifications",
-                style: TextStyle(fontSize: 18),
-              ),
-            )
+    ? Center(
+        child: Text(
+          "No Notifications",
+          style: TextStyle(
+            fontSize: 18,
+            color: isDarkMode
+                ? Colors.white
+                : Colors.black,
+          ),
+        ),
+      )
           : ListView.builder(
               itemCount: notifications.length,
               itemBuilder: (context, index) {
@@ -159,6 +197,9 @@ class _NotificationPageState
                     item["read"] ?? false;
 
                 return Card(
+  color: isDarkMode
+      ? Colors.grey.shade900
+      : Colors.white,
                   margin:
                       const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -194,20 +235,28 @@ class _NotificationPageState
                     ),
 
                     title: Text(
-                      item["text"],
-                      style: TextStyle(
-                        fontWeight: isRead
-                            ? FontWeight.normal
-                            : FontWeight.bold,
-                      ),
-                    ),
+  item["text"],
+  style: TextStyle(
+    color: isDarkMode
+        ? Colors.white
+        : Colors.black,
+    fontWeight: isRead
+        ? FontWeight.normal
+        : FontWeight.bold,
+  ),
+),
 
                     trailing: PopupMenuButton(
+  color: isDarkMode
+      ? Colors.grey.shade900
+      : Colors.white,
                       itemBuilder: (context) => [
 
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: "read",
-                          child: Text("View"),
+                          child: Text("View ",style: TextStyle(color: isDarkMode
+      ? Colors.white
+      : Colors.black,),),
                         ),
 
                         const PopupMenuItem(

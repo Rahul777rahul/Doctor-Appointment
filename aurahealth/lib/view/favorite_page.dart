@@ -92,15 +92,19 @@ class _FavoriteDoctorsPageState
           horizontal: 15, vertical: 8),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 8,
-          ),
-        ],
-      ),
+  color: isDarkMode
+      ? Colors.grey.shade900
+      : Colors.white,
+  borderRadius: BorderRadius.circular(15),
+  boxShadow: [
+    BoxShadow(
+      color: isDarkMode
+          ? Colors.black26
+          : Colors.grey.shade200,
+      blurRadius: 8,
+    ),
+  ],
+),
       child: Row(
         children: [
 
@@ -127,28 +131,39 @@ class _FavoriteDoctorsPageState
               crossAxisAlignment:
                   CrossAxisAlignment.start,
               children: [
-                Text(
-                  doc.name,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+               Text(
+  doc.name,
+  style: TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+    color: isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
+),
                 const SizedBox(height: 5),
                 Text(
-                  doc.specialties.isNotEmpty
-                      ? doc.specialties.first
-                      : "",
-                  style: const TextStyle(
-                    color: Colors.grey,
-                  ),
-                ),
+  doc.specialties.isNotEmpty
+      ? doc.specialties.first
+      : "",
+  style: TextStyle(
+    color: isDarkMode
+        ? Colors.white70
+        : Colors.grey,
+  ),
+),
               ],
             ),
           ),
 
           /// MENU
           PopupMenuButton(
+  icon: Icon(
+    Icons.more_vert,
+    color: isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
             shape: RoundedRectangleBorder(
               borderRadius:
                   BorderRadius.circular(10),
@@ -213,29 +228,62 @@ class _FavoriteDoctorsPageState
               : Colors.lightBlue[50],
 
       appBar: AppBar(
-        leading: IconButton(
-  icon: const Icon(Icons.arrow_back),
-  onPressed: () {
-    Navigator.pop(context);
-  },
-),
-        backgroundColor: Colors.lightBlue,
-        title: const Text("Favorite Doctors"),
+  elevation: 0,
+  centerTitle: true,
+
+  leading: IconButton(
+    icon: const Icon(
+      Icons.arrow_back_ios_new,
+      color: Colors.white,
+    ),
+    onPressed: () {
+      Navigator.pop(context);
+    },
+  ),
+
+  backgroundColor: Colors.transparent,
+
+  flexibleSpace: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xff2563EB),
+          Color(0xff06B6D4),
+        ],
       ),
+    ),
+  ),
+
+  title: const Text(
+    "Favorite Doctors",
+    style: TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+      fontSize: 22,
+    ),
+  ),
+),
 
       body: favoriteDoctors.isEmpty
           ? Center(
               child: Column(
                 mainAxisAlignment:
                     MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.favorite_border,
+                children: [
+                  const Icon(Icons.favorite_border,
                       size: 80, color: Colors.grey),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
-                    "No Favorite Doctors Yet",
-                    style: TextStyle(fontSize: 18),
-                  ),
+  "No Favorite Doctors Yet",
+  style: TextStyle(
+    fontSize: 18,
+    color: isDarkMode
+        ? Colors.white
+        : Colors.black,
+  ),
+),
                 ],
               ),
             )

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'home_page.dart';
 import 'booking_page.dart';
 import 'profile_page.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key, required Null Function() toggleTheme});
+  const MainScreen({
+    super.key,
+    required Null Function() toggleTheme,
+  });
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -13,11 +18,16 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
 
+  bool isDarkMode = false;
+
   late List<Widget> pages;
 
   @override
   void initState() {
     super.initState();
+
+    loadTheme();
+
     pages = [
       const HomePage(),
       const BookingPage(),
@@ -25,59 +35,67 @@ class _MainScreenState extends State<MainScreen> {
     ];
   }
 
+  Future<void> loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      isDarkMode = prefs.getBool("isDark") ?? false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.lightBlue[50],
+      backgroundColor: isDarkMode
+          ? const Color(0xff0F172A)
+          : const Color(0xffF8FAFC),
 
       body: pages[currentIndex],
 
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 10,
-            ),
-          ],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentIndex,
+
+        onTap: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+
+        type: BottomNavigationBarType.fixed,
+
+        backgroundColor: isDarkMode
+            ? const Color(0xff1E293B)
+            : Colors.white,
+
+        selectedItemColor: const Color(0xff2563EB),
+
+        unselectedItemColor: Colors.grey,
+
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
         ),
 
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-
-          child: BottomNavigationBar(
-            currentIndex: currentIndex,
-            onTap: (v) => setState(() => currentIndex = v),
-
-            selectedItemColor: Colors.lightBlue,
-            unselectedItemColor: Colors.grey,
-            backgroundColor: Colors.white,
-            type: BottomNavigationBarType.fixed,
-
-            showUnselectedLabels: true,
-            selectedLabelStyle: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
-
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home),
-                label: "Home",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.calendar_month),
-                label: "Booking",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person),
-                label: "Profile",
-              ),
-            ],
-          ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 12,
         ),
+
+        elevation: 8,
+
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_rounded),
+            label: "Home",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_rounded),
+            label: "Booking",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_rounded),
+            label: "Profile",
+          ),
+        ],
       ),
     );
   }

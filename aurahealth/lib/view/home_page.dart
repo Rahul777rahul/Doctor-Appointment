@@ -140,14 +140,50 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> getDoctors() async {
+
+  List<String> apiKeys = [
+
+    // Main API Key -rahulmgrahul43@gmail.com
+    "hk_mos9og1i63b96d314dcd758ea72a40c68aedf172a9fe354c2759b38737c97e735f695a5d",
+
+    // Backup API Key -pzarmy941@gmail.com
+    "hk_mp9yuhaz153c734e81145c71139821e08e72cbaa274e17edc26dc6d99a68a660e3ae99ef",
+
+    // Backup API Key -gokulgogu098@gmail.com
+    "hk_mp9z1c4y856dcdb53fab02461996a676d1fd9814f4f3ecfa43ad04e4d10652f297926a74",
+
+    // Backup API Key -nightking102938@gmail.com
+    "hk_mp9z6u9ocab6b0e5e9983b8a630553522aab0bc857cef811a271f8309a11861b2b2fb4b1",
+    
+    // Backup API Key-rahulmgrahul2004@gmail.com   MAIN AC
+    "hk_mp9zb1nya762fa8993a0eae6d2c737572fe7ffa92f2ae5b99ac6e5f23183252f0f150c0c",
+
+    // Backup API Key-dhoomz777dz@gmail.com
+    "hk_mp9zglqz16528c236c56e2a1dfc4d4f10ddc14bc4d592ce41c7fac9658c9718a021c0269"
+
+    // Backup API Key
+
+
+    // Backup API Key
+
+  ];
+
+  bool success = false;
+
+  for (String key in apiKeys) {
+
     try {
+
       final response = await http.get(
+
         Uri.parse(
           "https://doctorsapi.com/api/doctors",
         ),
+
         headers: {
-          "api-key":
-              "hk_mos9og1i63b96d314dcd758ea72a40c68aedf172a9fe354c2759b38737c97e735f695a5d",
+
+          "api-key": key,
+
           "Accept": "application/json",
         },
       );
@@ -159,27 +195,37 @@ class _HomePageState extends State<HomePage> {
         );
 
         setState(() {
+
           doctorList = data.doctors;
+
           filteredDoctors = data.doctors;
+
           isLoading = false;
         });
 
-      } else {
+        success = true;
 
-        setState(() {
-          error = "Server Error";
-          isLoading = false;
-        });
+        break;
       }
 
     } catch (e) {
 
-      setState(() {
-        error = e.toString();
-        isLoading = false;
-      });
+      print("API Error : $e");
     }
   }
+
+  if (!success) {
+
+    setState(() {
+
+      error =
+          "All API Keys Usage Limit Exceeded";
+
+      isLoading = false;
+    });
+  }
+}
+
 
   void searchDoctors(String value) {
 
@@ -264,39 +310,47 @@ class _HomePageState extends State<HomePage> {
       home: Scaffold(
 
         backgroundColor: isDarkMode
-            ? Colors.black
-            : Colors.lightBlue.shade50,
+    ? const Color(0xff0F172A)
+    : const Color(0xffF8FAFC),
 
-        appBar: AppBar(
-          title: const Text(
-            "Aura Health",
-            style: TextStyle(
+        appBar: PreferredSize(
+  preferredSize: const Size.fromHeight(70),
+  child: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          Color(0xff2563EB),
+          Color(0xff06B6D4),
+        ],
+      ),
+    ),
+    child: AppBar(
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      title: const Text(
+        "Aura Health",
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 24,
+        ),
+      ),
+      actions: [
+        Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(
+              Icons.menu_rounded,
               color: Colors.white,
             ),
+            onPressed: () {
+              Scaffold.of(context).openEndDrawer();
+            },
           ),
-
-          backgroundColor: Colors.lightBlue,
-
-          iconTheme: const IconThemeData(
-            color: Colors.white,
-          ),
-
-          actions: [
-            Builder(
-              builder: (context) => IconButton(
-                icon: const Icon(
-                  Icons.menu,
-                  color: Colors.white,
-                ),
-
-                onPressed: () {
-                  Scaffold.of(context)
-                      .openEndDrawer();
-                },
-              ),
-            ),
-          ],
         ),
+      ],
+    ),
+  ),
+),
 
         endDrawer: Drawer(
   child: SafeArea(
@@ -310,34 +364,67 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           children: [
 
-            UserAccountsDrawerHeader(
-              decoration: const BoxDecoration(
-                color: Colors.lightBlue,
-              ),
+            Container(
+  width: double.infinity,
+  padding: const EdgeInsets.only(
+    top: 40,
+    bottom: 25,
+    left: 20,
+    right: 20,
+  ),
+  decoration: const BoxDecoration(
+    gradient: LinearGradient(
+      colors: [
+        Color.fromARGB(255, 32, 88, 208),
+        Color.fromARGB(255, 26, 221, 255),
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    borderRadius: BorderRadius.only(
+      bottomLeft: Radius.circular(30),
+      bottomRight: Radius.circular(30),
+    ),
+  ),
+  child: Column(
+    children: [
+      CircleAvatar(
+        radius: 42,
+        backgroundColor: Colors.white,
+        backgroundImage:
+            userImage != null ? FileImage(userImage!) : null,
+        child: userImage == null
+            ? const Icon(
+                Icons.person,
+                size: 42,
+                color: Colors.blue,
+              )
+            : null,
+      ),
 
-              accountName: Text(userName),
+      const SizedBox(height: 15),
 
-              accountEmail: Text(userEmail),
+      Text(
+        userName,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
 
-              currentAccountPicture:
-                  CircleAvatar(
-                backgroundColor: Colors.white,
+      const SizedBox(height: 5),
 
-                backgroundImage:
-                    userImage != null
-                        ? FileImage(userImage!)
-                        : null,
-
-                child: userImage == null
-                    ? const Icon(
-                        Icons.person,
-                        color:
-                            Colors.lightBlue,
-                      )
-                    : null,
-              ),
-            ),
-
+      Text(
+        userEmail,
+        style: const TextStyle(
+          color: Color.fromARGB(179, 0, 0, 0),
+          fontSize: 14,
+        ),
+      ),
+    ],
+  ),
+),
             ListTile(
               leading: const Icon(
                 Icons.edit,
@@ -769,85 +856,118 @@ class _HomePageState extends State<HomePage> {
 
                       children: [
 
-                        Padding(
-                          padding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 10,
-                          ),
-
-                          child: Column(
-
-                            mainAxisAlignment:
-                                MainAxisAlignment.start,
-
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-
-                            children: [
-
-                              Text(
-  "Hi $userName 👋",
-
-  style: TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.bold,
-    color: isDarkMode
-        ? Colors.white
-        : Colors.black,
-  ),
-),
-
-                              const SizedBox(
-                                height: 4,
+                        Column(
+                        
+                          mainAxisAlignment:
+                              MainAxisAlignment.start,
+                        
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                        
+                          children: [
+                        
+                           Container(
+                          margin: const EdgeInsets.all(15),
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xff2563EB),
+                                Color(0xff06B6D4),
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.blue.withOpacity(.25),
+                                blurRadius: 25,
+                                offset: const Offset(0, 10),
                               ),
-
-                              const Text(
-                                "Find your doctor & book appointments easily",
-
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 32,
+                                backgroundColor: Colors.white,
+                                backgroundImage:
+                                    userImage != null ? FileImage(userImage!) : null,
+                                child: userImage == null
+                                    ? const Icon(
+                                        Icons.person,
+                                        color: Colors.blue,
+                                        size: 32,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 15),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "Welcome Back 👋",
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                      ),
+                                    ),
+                                    Text(
+                                      userName,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 24,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    const Text(
+                                      "Find the best doctors near you",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
-
-                        Padding(
-                          padding:
-                              const EdgeInsets.all(10),
-
-                          child: TextField(
-
-                            controller:
-                                searchController,
-
-                            onChanged:
-                                searchDoctors,
-
-                            decoration:
-                                InputDecoration(
-
-                              hintText:
-                                  "Search doctors / specialties",
-
-                              prefixIcon:
-                                  const Icon(
-                                Icons.search,
-                                color:
-                                    Colors.lightBlue,
-                              ),
-
-                              border:
-                                  OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(12),
-                              ),
-                            ),
-                          ),
+                          ],
                         ),
+
+                        Container(
+  margin: const EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 10,
+  ),
+  decoration: BoxDecoration(
+    color: isDarkMode
+        ? Colors.grey.shade900
+        : Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.grey.withOpacity(.15),
+        blurRadius: 20,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  ),
+  child: TextField(
+    controller: searchController,
+    onChanged: searchDoctors,
+    decoration: const InputDecoration(
+      border: InputBorder.none,
+      hintText: "Search doctors...",
+      prefixIcon: Icon(
+        Icons.search,
+        color: Colors.blue,
+      ),
+    ),
+  ),
+),
+SizedBox(height: 10,),
 
                         Padding(
                           padding:
@@ -870,7 +990,7 @@ class _HomePageState extends State<HomePage> {
                               crossAxisCount: 4,
                               crossAxisSpacing: 5,
                               mainAxisSpacing: 5,
-                              childAspectRatio: 1.5,
+                              childAspectRatio: 1,
                             ),
 
                             itemBuilder:
@@ -887,39 +1007,52 @@ class _HomePageState extends State<HomePage> {
                                   );
                                 },
 
-                                child: Column(
-                                  children: [
-
-                                    CircleAvatar(
-                                      radius: 24,
-
-                                      backgroundImage:
-                                          AssetImage(
-                                        item["image"]!,
-                                      ),
-                                    ),
-
-                                    const SizedBox(
-                                      height: 4,
-                                    ),
-
-                                    Text(
-                                      item["name"]!,
-
-                                      style:
-                                          const TextStyle(
-                                        fontSize: 10,
-                                      ),
-
-                                      textAlign:
-                                          TextAlign.center,
-                                    ),
-                                  ],
-                                ),
+                                child: Container(
+  decoration: BoxDecoration(
+    color: isDarkMode
+        ? Colors.grey.shade900
+        : Colors.white,
+    borderRadius: BorderRadius.circular(18),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.grey.withOpacity(.12),
+        blurRadius: 12,
+      ),
+    ],
+  ),
+  child: Column(
+    mainAxisAlignment:
+        MainAxisAlignment.center,
+    children: [
+      CircleAvatar(
+        radius: 24,
+        backgroundImage:
+            AssetImage(item["image"]!),
+      ),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 4,
+        ),
+        child: Text(
+          item["name"]!,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  ),
+)
                               );
                             },
                           ),
                         ),
+                        SizedBox(height: 10,),
 
                         ListView.builder(
 
@@ -937,68 +1070,107 @@ class _HomePageState extends State<HomePage> {
                             final item =
                                 filteredDoctors[index];
 
-                            return Card(
-
-                              margin:
-                                  const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-
-                              child: ListTile(
-
-                                leading:
-                                    CircleAvatar(
-                                  backgroundColor:
-                                      avatarColor(index),
-
-                                  child: Text(
-                                    item.name.isNotEmpty
-                                        ? item.name
-                                            .substring(0, 1)
-                                        : "D",
-
-                                    style:
-                                        const TextStyle(
-                                      color:
-                                          Colors.white,
-                                    ),
-                                  ),
-                                ),
-
-                                title:
-                                    Text(item.name),
-
-                                subtitle: Text(
-                                  item.specialties
-                                          .isNotEmpty
-                                      ? item.specialties
-                                          .first
-                                      : "",
-                                ),
-
-                                trailing:
-                                    const Icon(
-                                  Icons
-                                      .arrow_forward_ios,
-                                  size: 16,
-                                ),
-
-                                onTap: () {
-
-                                  Navigator.push(
-                                    context,
-
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          DoctorDetailsPage(
-                                        doctor: item,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
+                            return Container(
+  margin: const EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 8,
+  ),
+  decoration: BoxDecoration(
+    color: isDarkMode
+        ? Colors.grey.shade900
+        : Colors.white,
+    borderRadius: BorderRadius.circular(22),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.grey.withOpacity(.12),
+        blurRadius: 15,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  ),
+  child: ListTile(
+    contentPadding:
+        const EdgeInsets.all(15),
+    leading: CircleAvatar(
+      radius: 28,
+      backgroundColor:
+          avatarColor(index),
+      child: Text(
+        item.name[0],
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 20,
+        ),
+      ),
+    ),
+    title: Text(
+      item.name,
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    subtitle: Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 4),
+        Text(
+          item.specialties.isNotEmpty
+              ? item.specialties.first
+              : "",
+        ),
+        const SizedBox(height: 5),
+        const Row(
+          children: [
+            Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 16,
+            ),
+            SizedBox(width: 4),
+            Text("4.8"),
+          ],
+        ),
+      ],
+    ),
+    trailing: Container(
+      padding:
+          const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xff2563EB),
+            Color(0xff06B6D4),
+          ],
+        ),
+        borderRadius:
+            BorderRadius.circular(12),
+      ),
+      child: const Text(
+        "View",
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              DoctorDetailsPage(
+            doctor: item,
+          ),
+        ),
+      );
+    },
+  ),
+);
                           },
                         ),
                       ],

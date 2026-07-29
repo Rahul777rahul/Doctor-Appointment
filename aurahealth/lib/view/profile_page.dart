@@ -74,107 +74,175 @@ Future<void> loadTheme() async {
     }
   }
 
-  Widget infoTile(IconData icon, String title, String value) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+  Widget infoTile(
+  IconData icon,
+  String title,
+  String value,
+) {
+  return Container(
+    margin: const EdgeInsets.symmetric(
+      horizontal: 15,
+      vertical: 8,
+    ),
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: isDarkMode
+          ? Colors.grey.shade50
+          : Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(.06),
+          blurRadius: 15,
+          offset: const Offset(0, 5),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xff2563EB),
+                Color(0xff06B6D4),
+              ],
+            ),
+            borderRadius:
+                BorderRadius.circular(15),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: Colors.lightBlue[100],
-            child: Icon(icon, color: Colors.lightBlue),
+          child: Icon(
+            icon,
+            color: Colors.white,
           ),
-          const SizedBox(width: 15),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+
+        const SizedBox(width: 15),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 13, color: Colors.grey)),
-              const SizedBox(height: 3),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                title,
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 13,
+                ),
+              ),
+
+              const SizedBox(height: 4),
+
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight:
+                      FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
             ],
-          )
-        ],
-      ),
-    );
-  }
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-    isDarkMode
-        ? Colors.grey.shade900
-        : Colors.lightBlue.shade50,
+      backgroundColor: isDarkMode
+    ? const Color(0xff0F172A)
+    : const Color(0xffF8FAFC),
       body: SingleChildScrollView(
         child: Column(
           children: [
-
+            SizedBox(height: 50,),
             /// 🔵 HEADER
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 30),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.lightBlue, Colors.blueAccent],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(25),
-                  bottomRight: Radius.circular(25),
-                ),
-              ),
-              child: Column(
-                children: [
-
-                  GestureDetector(
-                    onTap: pickImage,
-                    child: CircleAvatar(
-                      radius: 55,
-                      backgroundColor: Colors.white,
-                      backgroundImage:
-                          imageFile != null ? FileImage(imageFile!) : null,
-                      child: imageFile == null
-                          ? const Icon(Icons.camera_alt,
-                              size: 40, color: Colors.lightBlue)
-                          : null,
+            Column(
+              children: [
+            
+                /// PROFILE IMAGE
+                Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.lightBlue,
+                          width: 3,
+                        ),
+                      ),
+                      child: GestureDetector(
+                        onTap: pickImage,
+                        child: CircleAvatar(
+                          radius: 55,
+                          backgroundColor: Colors.grey.shade200,
+                          backgroundImage: imageFile != null
+                              ? FileImage(imageFile!)
+                              : null,
+                          child: imageFile == null
+                              ? const Icon(
+                                  Icons.person,
+                                  size: 55,
+                                  color: Colors.grey,
+                                )
+                              : null,
+                        ),
+                      ),
                     ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+            
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Colors.lightBlue,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
+                  ],
+                ),
+            
+                const SizedBox(height: 18),
+            
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: isDarkMode
+                        ? Colors.white
+                        : Colors.black87,
                   ),
-
-                  const SizedBox(height: 5),
-
-                  Text(
-                    email,
-                    style: const TextStyle(color: Colors.white70),
+                ),
+            
+                const SizedBox(height: 5),
+            
+                Text(
+                  email,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDarkMode
+                        ? Colors.white60
+                        : Colors.grey,
                   ),
-                ],
-              ),
+                ),
+            
+                
+              ],
             ),
 
             const SizedBox(height: 20),
@@ -191,66 +259,137 @@ Future<void> loadTheme() async {
 
             /// EDIT BUTTON
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.lightBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditProfilePage(),
-                      ),
-                    );
+  padding: const EdgeInsets.symmetric(horizontal: 20),
+  child: SizedBox(
+    width: double.infinity,
+    height: 58,
+    child: ElevatedButton(
+      onPressed: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const EditProfilePage(),
+          ),
+        );
 
-                    loadUser();
-                  },
-                  icon: const Icon(Icons.edit,color: Colors.white,),
-                  label: const Text("Edit Profile",style: TextStyle(color: Colors.white),),
+        loadUser();
+      },
+      style: ElevatedButton.styleFrom(
+        elevation: 8,
+        backgroundColor: Colors.transparent,
+        shadowColor: Colors.blue.withOpacity(0.4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        padding: EdgeInsets.zero,
+      ),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFF00C6FF),
+              Color(0xFF0072FF),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Container(
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.edit_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
+              SizedBox(width: 10),
+              Text(
+                "Edit Profile",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+),
 
             const SizedBox(height: 10),
 
             /// LOGOUT BUTTON
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () async {
-                    final prefs =
-                        await SharedPreferences.getInstance();
-                    await prefs.setBool("isLogin", false);
+  padding: const EdgeInsets.symmetric(horizontal: 20),
+  child: SizedBox(
+    width: double.infinity,
+    height: 58,
+    child: ElevatedButton(
+      onPressed: () async {
+        final prefs =
+            await SharedPreferences.getInstance();
 
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LoginPage(),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  icon: const Icon(Icons.logout,color: Colors.white,),
-                  label: const Text("Logout",style: TextStyle(color: Colors.white),),
+        await prefs.setBool("isLogin", false);
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const LoginPage(),
+          ),
+          (route) => false,
+        );
+      },
+      style: ElevatedButton.styleFrom(
+        elevation: 8,
+        backgroundColor: Colors.transparent,
+        shadowColor: Colors.red.withOpacity(0.4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        padding: EdgeInsets.zero,
+      ),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFFFF512F),
+              Color(0xFFDD2476),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Container(
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.logout_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
+              SizedBox(width: 10),
+              Text(
+                "Logout",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+),
 
             const SizedBox(height: 25),
           ],

@@ -1,7 +1,7 @@
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral() 
     }
 }
 
@@ -16,19 +16,21 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 
-subprojects {
-    project.evaluationDependsOn(":app")
-}
+// REMOVED: evaluationDependsOn block that was causing the crash
 
 subprojects {
-    afterEvaluate {
-        val project = this
-        if (project.extensions.findByName("android") != null) {
-            val android = project.extensions.getByName("android") as com.android.build.gradle.BaseExtension
-            if (android.namespace == null) {
-                android.namespace = project.group.toString()
-            }
-        }
+    plugins.withId("com.android.application") {
+        configureAndroidNamespace(project)
+    }
+    plugins.withId("com.android.library") {
+        configureAndroidNamespace(project)
+    }
+}
+
+fun configureAndroidNamespace(project: Project) {
+    val android = project.extensions.findByName("android") as? com.android.build.gradle.BaseExtension
+    if (android != null && android.namespace == null) {
+        android.namespace = project.group.toString()
     }
 }
 

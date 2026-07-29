@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:aurahealth/data/app_data.dart';
 import 'package:aurahealth/data/notification_helper.dart';
 import 'package:aurahealth/model/doctor_model.dart';
@@ -83,9 +85,17 @@ class _DoctorDetailsPageState
               padding:
                   const EdgeInsets.all(16),
 
-              color: isDarkMode
-                  ? Colors.black
-                  : Colors.white,
+              decoration: BoxDecoration(
+  color: isDarkMode
+      ? const Color(0xff0F172A)
+      : Colors.white,
+
+  borderRadius:
+      const BorderRadius.vertical(
+    top: Radius.circular(30),
+  ),
+),
+                  
 
               child: Column(
 
@@ -467,14 +477,28 @@ class _DoctorDetailsPageState
     String value,
   ) {
 
-    return Padding(
+     return Container(
+  margin:
+      const EdgeInsets.symmetric(
+    vertical: 6,
+  ),
 
-      padding:
-          const EdgeInsets.symmetric(
-        vertical: 8,
-      ),
+  padding:
+      const EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 14,
+  ),
 
-      child: Row(
+  decoration: BoxDecoration(
+    color: isDarkMode
+        ? Colors.grey.shade800
+        : Colors.grey.shade100,
+
+    borderRadius:
+        BorderRadius.circular(15),
+  ),
+
+  child: Row(
         children: [
 
           SizedBox(
@@ -511,135 +535,143 @@ class _DoctorDetailsPageState
   }
 
   Widget buildCard(
-    List<Widget> children,
-  ) {
+  List<Widget> children,
+) {
+  return Container(
+    margin: const EdgeInsets.symmetric(
+      horizontal: 15,
+    ),
 
-    return Container(
+    padding: const EdgeInsets.all(20),
 
-      margin:
-          const EdgeInsets.symmetric(
-        horizontal: 15,
-      ),
+    decoration: BoxDecoration(
+      color: isDarkMode
+          ? Colors.grey.shade900
+          : Colors.white,
 
-      padding:
-          const EdgeInsets.all(15),
+      borderRadius:
+          BorderRadius.circular(25),
 
-      decoration: BoxDecoration(
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(.08),
+          blurRadius: 15,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    ),
 
-        color: isDarkMode
-            ? Colors.grey.shade900
-            : Colors.white,
-
-        borderRadius:
-            BorderRadius.circular(15),
-
-        boxShadow: [
-
-          BoxShadow(
-            color: isDarkMode
-                ? Colors.black26
-                : Colors.grey.shade200,
-
-            blurRadius: 8,
-          ),
-        ],
-      ),
-
-      child: Column(
-        children: children,
-      ),
-    );
-  }
+    child: Column(
+      children: children,
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
 
     return Scaffold(
 
-      backgroundColor:
-          isDarkMode
-              ? Colors.black
-              : Colors.lightBlue[50],
+      backgroundColor: isDarkMode
+    ? const Color(0xff0F172A)
+    : const Color(0xffF8FAFC),
 
       appBar: AppBar(
-        leading: IconButton(
-  icon: const Icon(Icons.arrow_back),
-  onPressed: () {
-    Navigator.pop(context);
-  },
-),
-        backgroundColor:
-            Colors.lightBlue,
+  elevation: 0,
+  backgroundColor: Colors.transparent,
 
-        title: const Text(
-          "Doctor Details",
-
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
-
-        actions: [
-
-          StatefulBuilder(
-
-            builder: (context, setState) {
-
-              bool isFav =
-                  favoriteDoctors.any(
-                (d) =>
-                    d.id ==
-                    widget.doctor.id,
-              );
-
-              return IconButton(
-
-                icon: Icon(
-                  isFav
-                      ? Icons.favorite
-                      : Icons.favorite_border,
-
-                  color: Colors.red,
-                ),
-
-                onPressed: () {
-
-                  setState(() {
-
-                    if (isFav) {
-
-                      favoriteDoctors
-                          .removeWhere(
-                        (d) =>
-                            d.id ==
-                            widget.doctor.id,
-                      );
-
-                    } else {
-
-                      favoriteDoctors
-                          .add(widget.doctor);
-                    }
-                  });
-
-                  ScaffoldMessenger.of(
-                          context)
-                      .showSnackBar(
-
-                    SnackBar(
-                      content: Text(
-                        isFav
-                            ? "Removed from Favorites"
-                            : "Added to Favorites",
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+  flexibleSpace: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          Color(0xff2563EB),
+          Color(0xff06B6D4),
         ],
       ),
+    ),
+  ),
+
+  title: const Text(
+    "Doctor Details",
+    style: TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+    ),
+  ),
+
+  actions: [
+  Container(
+    margin: const EdgeInsets.only(
+      right: 12,
+      top: 8,
+      bottom: 8,
+    ),
+    decoration: const BoxDecoration(
+      color: Colors.white24,
+      shape: BoxShape.circle,
+    ),
+    child: IconButton(
+      icon: Icon(
+        favoriteDoctors.any(
+          (d) => d.id == widget.doctor.id,
+        )
+            ? Icons.favorite
+            : Icons.favorite_border,
+        color: Colors.white,
+      ),
+      onPressed: () async {
+  bool isFav = favoriteDoctors.any(
+    (d) => d.id == widget.doctor.id,
+  );
+
+  setState(() {
+    if (isFav) {
+      favoriteDoctors.removeWhere(
+        (d) => d.id == widget.doctor.id,
+      );
+    } else {
+      favoriteDoctors.add(widget.doctor);
+    }
+  });
+
+  // SAVE TO SHAREDPREFERENCES
+  final prefs = await SharedPreferences.getInstance();
+
+  List<String> data = favoriteDoctors
+      .map((e) => jsonEncode({
+            "id": e.id,
+            "npi": e.npi,
+            "name": e.name,
+            "gender": e.gender,
+            "phone": e.phone,
+            "credentials": e.credentials,
+            "specialties": e.specialties,
+            "address": {
+              "city": e.address.city,
+              "state": e.address.state,
+            }
+          }))
+      .toList();
+
+  await prefs.setStringList(
+    "favorites",
+    data,
+  );
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        isFav
+            ? "Removed from Favorites"
+            : "Added to Favorites",
+      ),
+    ),
+  );
+},
+    ),
+  ),
+],
+),
 
       body: SingleChildScrollView(
 
@@ -648,98 +680,106 @@ class _DoctorDetailsPageState
           children: [
 
             Container(
+  margin: const EdgeInsets.all(15),
 
-              width: double.infinity,
+  padding: const EdgeInsets.all(25),
 
-              padding:
-                  const EdgeInsets.all(20),
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(30),
 
-              decoration:
-                  const BoxDecoration(
+    gradient: const LinearGradient(
+      colors: [
+        Color(0xff2563EB),
+        Color(0xff06B6D4),
+      ],
+    ),
 
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.lightBlue,
-                    Colors.blueAccent,
-                  ],
-                ),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.blue.withOpacity(.25),
+        blurRadius: 20,
+        offset: const Offset(0, 10),
+      ),
+    ],
+  ),
 
-                borderRadius:
-                    BorderRadius.only(
-                  bottomLeft:
-                      Radius.circular(25),
+  child: Column(
+    children: [
 
-                  bottomRight:
-                      Radius.circular(25),
-                ),
-              ),
+      Container(
+        width: 95,
+        height: 95,
 
-              child: Column(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(50),
+        ),
 
-                children: [
+        child: Center(
+          child: Text(
+            widget.doctor.name.isNotEmpty
+                ? widget.doctor.name[0]
+                : "D",
 
-                  CircleAvatar(
-
-                    radius: 45,
-
-                    backgroundColor:
-                        Colors.white,
-
-                    child: Text(
-
-                      widget.doctor.name
-                              .isNotEmpty
-                          ? widget.doctor.name
-                              .substring(0, 1)
-                          : "D",
-
-                      style:
-                          const TextStyle(
-                        color:
-                            Colors.lightBlue,
-                        fontSize: 30,
-                        fontWeight:
-                            FontWeight.bold,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 10,
-                  ),
-
-                  Text(
-
-                    widget.doctor.name,
-
-                    style:
-                        const TextStyle(
-                      fontSize: 22,
-                      color: Colors.white,
-                      fontWeight:
-                          FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 5,
-                  ),
-
-                  Text(
-
-                    widget.doctor
-                        .specialties
-                        .join(", "),
-
-                    style:
-                        const TextStyle(
-                      color:
-                          Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
+            style: const TextStyle(
+              color: Color(0xff2563EB),
+              fontSize: 38,
+              fontWeight: FontWeight.bold,
             ),
+          ),
+        ),
+      ),
+
+      const SizedBox(height: 15),
+
+      Text(
+        widget.doctor.name,
+        textAlign: TextAlign.center,
+
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+
+      const SizedBox(height: 8),
+
+      Text(
+        widget.doctor.specialties.join(", "),
+        textAlign: TextAlign.center,
+
+        style: const TextStyle(
+          color: Colors.white70,
+        ),
+      ),
+
+      const SizedBox(height: 15),
+
+      Row(
+        mainAxisAlignment:
+            MainAxisAlignment.center,
+
+        children: const [
+
+          Icon(
+            Icons.star,
+            color: Colors.amber,
+          ),
+
+          SizedBox(width: 5),
+
+          Text(
+            "4.8 Rating",
+            style: TextStyle(
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    ],
+  ),
+),
 
             const SizedBox(height: 20),
 
@@ -808,34 +848,57 @@ class _DoctorDetailsPageState
                 width: double.infinity,
                 height: 55,
 
-                child: ElevatedButton(
+                child: Container(
+  height: 60,
 
-                  onPressed: () =>
-                      showBookingSheet(
-                    context,
-                  ),
+  decoration: BoxDecoration(
+    gradient: const LinearGradient(
+      colors: [
+        Color(0xff2563EB),
+        Color(0xff06B6D4),
+      ],
+    ),
 
-                  style:
-                      ElevatedButton.styleFrom(
-                    backgroundColor:
-                        Colors.lightBlue,
+    borderRadius:
+        BorderRadius.circular(18),
 
-                    shape:
-                        RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                              15),
-                    ),
-                  ),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.blue.withOpacity(.25),
+        blurRadius: 15,
+      ),
+    ],
+  ),
 
-                  child: const Text(
-                    "Book Appointment",
+  child: ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      backgroundColor:
+          Colors.transparent,
 
-                    style: TextStyle(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+      shadowColor:
+          Colors.transparent,
+
+      shape:
+          RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.circular(
+                18),
+      ),
+    ),
+
+    onPressed: () =>
+        showBookingSheet(context),
+
+    child: const Text(
+      "Book Appointment",
+      style: TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+        fontSize: 16,
+      ),
+    ),
+  ),
+)
               ),
             ),
 

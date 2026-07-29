@@ -12,6 +12,10 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+
+  final Color darkBlue = const Color.fromARGB(255, 91, 165, 250);
+  final Color lightBlue = const Color.fromRGBO(179, 229, 252, 1);
+
   final _formKey = GlobalKey<FormState>();
 
   TextEditingController emailctr = TextEditingController();
@@ -90,249 +94,291 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.lightBlue[50],
-      body: Center(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              key: _formKey,
-              child: Card(
-                elevation: 10,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+      body: Container(
+  decoration: const BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color(0xFF4FACFE),
+        Color(0xFF00C6FB),
+      ],
+    ),
+  ),
+  child: SafeArea(
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Container(
+          padding: const EdgeInsets.all(25),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.95),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 25,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                // Logo
+                TweenAnimationBuilder(
+  duration: const Duration(milliseconds: 1200),
+  tween: Tween<double>(begin: 0.0, end: 1.0),
+  builder: (context, double value, child) {
+    return Transform.scale(
+      scale: value,
+      child: Opacity(
+        opacity: value,
+        child: child,
+      ),
+    );
+  },
+  child: Container(
+    height: 110,
+    width: 110,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: Colors.blue.withOpacity(.25),
+          blurRadius: 20,
+        ),
+      ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(15),
+      child: Image.asset("assets/newlogo.png"),
+    ),
+  ),
+),
+
+                const SizedBox(height: 25),
+
+                TweenAnimationBuilder(
+  duration: const Duration(milliseconds: 1400),
+  tween: Tween<double>(begin: 30, end: 0),
+  builder: (context, double value, child) {
+    return Transform.translate(
+      offset: Offset(0, value),
+      child: Opacity(
+        opacity: 1 - (value / 30),
+        child: child,
+      ),
+    );
+  },
+  child: const Text(
+    "Aura Health",
+    style: TextStyle(
+      fontSize: 30,
+      fontWeight: FontWeight.bold,
+      color: Color(0xFF1976D2),
+    ),
+  ),
+),
+
+                const SizedBox(height: 8),
+
+                TweenAnimationBuilder(
+  duration: const Duration(milliseconds: 1700),
+  tween: Tween<double>(begin: 30, end: 0),
+  builder: (context, double value, child) {
+    return Transform.translate(
+      offset: Offset(0, value),
+      child: Opacity(
+        opacity: 1 - (value / 30),
+        child: child,
+      ),
+    );
+  },
+  child: const Text(
+    "Your Health, Our Priority",
+    style: TextStyle(
+      color: Colors.grey,
+      fontSize: 15,
+    ),
+  ),
+),
+
+                const SizedBox(height: 35),
+
+                // Email
+                TextFormField(
+                  controller: emailctr,
+                  keyboardType:
+                      TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    hintText: "Email Address",
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                      color: Color(0xFF2196F3),
+                    ),
+                    filled: true,
+                    fillColor:
+                        Colors.grey.shade100,
+                    border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(18),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  validator: (value) =>
+                      emailval(value ?? ''),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(25),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
 
-                      // 🔵 Icon
-                      Container(
-                        padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(
-                          color: Colors.lightBlue[100],
-                          shape: BoxShape.circle,
-                        ),
-                        child: Image.asset(
-              "assets/newlogo.png",
-              width: 70,
-              height: 70,
-            ),
+                const SizedBox(height: 18),
+
+                // Password
+                TextFormField(
+                  controller: passctr,
+                  obscureText: hide,
+                  decoration: InputDecoration(
+                    hintText: "Password",
+                    prefixIcon: const Icon(
+                      Icons.lock_outline,
+                      color: Color(0xFF2196F3),
+                    ),
+                    filled: true,
+                    fillColor:
+                        Colors.grey.shade100,
+                    border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(18),
+                      borderSide: BorderSide.none,
+                    ),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        hide
+                            ? Icons.visibility_off
+                            : Icons.visibility,
                       ),
+                      onPressed: () {
+                        setState(() {
+                          hide = !hide;
+                        });
+                      },
+                    ),
+                  ),
+                  validator: (value) =>
+                      passval(value ?? ''),
+                ),
 
-                      const SizedBox(height: 15),
+                const SizedBox(height: 30),
 
-                      const Text(
-                        "Aura Health",
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.lightBlue,
-                        ),
+                // Login Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient:
+                          const LinearGradient(
+                        colors: [
+                          Color(0xFF4FACFE),
+                          Color(0xFF00C6FB),
+                        ],
                       ),
-
-                      const SizedBox(height: 5),
-
-                      const Text(
-                        "Login to continue",
-                        style: TextStyle(color: Colors.grey),
+                      borderRadius:
+                          BorderRadius.circular(18),
+                    ),
+                    child: ElevatedButton(
+                      onPressed:
+                          isLoading ? null : login,
+                      style:
+                          ElevatedButton.styleFrom(
+                        backgroundColor:
+                            Colors.transparent,
+                        shadowColor:
+                            Colors.transparent,
                       ),
-
-                      const SizedBox(height: 25),
-
-                      // 📧 Email
-                      TextFormField(
-                        controller: emailctr,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          labelText: "Email",
-                          prefixIcon: const Icon(Icons.email,
-                              color: Colors.lightBlue),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        validator: (value) => emailval(value ?? ''),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      // 🔒 Password
-                      TextFormField(
-                        controller: passctr,
-                        obscureText: hide,
-                        decoration: InputDecoration(
-                          labelText: "Password",
-                          prefixIcon: const Icon(Icons.lock,
-                              color: Colors.lightBlue),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              hide
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
+                      child: isLoading
+                          ? const CircularProgressIndicator(
+                              color:
+                                  Colors.white,
+                            )
+                          : const Text(
+                              "LOGIN",
+                              style: TextStyle(
+                                color:
+                                    Colors.white,
+                                fontSize: 16,
+                                fontWeight:
+                                    FontWeight.bold,
+                              ),
                             ),
-                            onPressed: () {
-                              setState(() => hide = !hide);
-                            },
-                          ),
-                        ),
-                        validator: (value) => passval(value ?? ''),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      // 🔵 Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : login,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.lightBlue,
-                            padding: const EdgeInsets.symmetric(vertical: 15),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: isLoading
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white)
-                              : const Text("Login"),
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // 🔁 Signup
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SignupPage(),
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          "Don't have an account? Sign up",
-                          style: TextStyle(color: Colors.lightBlue),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+
+                const SizedBox(height: 20),
+
+                TweenAnimationBuilder(
+  duration: const Duration(milliseconds: 1800),
+  tween: Tween<double>(begin: 40, end: 0),
+  builder: (context, double value, child) {
+    return Transform.translate(
+      offset: Offset(0, value),
+      child: Opacity(
+        opacity: 1 - (value / 40),
+        child: child,
+      ),
+    );
+  },
+  child: TextButton(
+    onPressed: () {
+      Navigator.push(
+  context,
+  PageRouteBuilder(
+    transitionDuration: const Duration(milliseconds: 900),
+    reverseTransitionDuration: const Duration(milliseconds: 900),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        const SignupPage(),
+    transitionsBuilder:
+        (context, animation, secondaryAnimation, child) {
+      const begin = Offset(1.0, 0.0);
+      const end = Offset.zero;
+
+      final curvedAnimation = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeInOutCubic,
+      );
+
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: begin,
+          end: end,
+        ).animate(curvedAnimation),
+        child: child,
+      );
+    },
+  ),
+);
+    },
+    child: const Text(
+      "Don't have an account? Sign Up",
+      style: TextStyle(
+        color: Color(0xFF1976D2),
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  ),
+),
+              ],
             ),
           ),
         ),
       ),
+    ),
+  ),
+),
     );
   }
 }
-
-// class LoginPage extends StatefulWidget {
-//   const LoginPage({super.key});
-
-//   @override
-//   State<LoginPage> createState() => _LoginPageState();
-// }
-
-// class _LoginPageState extends State<LoginPage> {
-//   TextEditingController email = TextEditingController();
-//   TextEditingController pass = TextEditingController();
-//   bool hide = true;
-
-//   Future<void> login() async {
-//     final success = await AuthController().login(email.text, pass.text);
-
-//     if (success) {
-//       Navigator.pushReplacement(
-//         context,
-//         MaterialPageRoute(builder: (_) => const MainScreen()),
-//       );
-//     } else {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         const SnackBar(content: Text("Invalid Login")),
-//       );
-//     }
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Center(
-//         child: SingleChildScrollView(
-//           child: Padding(
-//             padding: const EdgeInsets.all(20),
-//             child: Card(
-//               elevation: 8,
-//               child: Padding(
-//                 padding: const EdgeInsets.all(20),
-//                 child: Column(
-//                   children: [
-//                     const Icon(Icons.local_hospital,
-//                         size: 70, color: Colors.lightBlue),
-//                     const SizedBox(height: 15),
-//                     const Text("Aura Health Login",
-//                         style: TextStyle(
-//                             fontSize: 24, fontWeight: FontWeight.bold)),
-//                     const SizedBox(height: 20),
-
-//                     TextField(
-//                       controller: email,
-//                       decoration: const InputDecoration(
-//                         labelText: "Email",
-//                         border: OutlineInputBorder(),
-//                       ),
-//                     ),
-//                     const SizedBox(height: 15),
-
-//                     TextField(
-//                       controller: pass,
-//                       obscureText: hide,
-//                       decoration: InputDecoration(
-//                         labelText: "Password",
-//                         border: const OutlineInputBorder(),
-//                         suffixIcon: IconButton(
-//                           icon: Icon(
-//                               hide ? Icons.visibility_off : Icons.visibility),
-//                           onPressed: () {
-//                             setState(() => hide = !hide);
-//                           },
-//                         ),
-//                       ),
-//                     ),
-
-//                     const SizedBox(height: 20),
-
-//                     SizedBox(
-//                       width: double.infinity,
-//                       child: ElevatedButton(
-//                         onPressed: login,
-//                         child: const Text("Login"),
-//                       ),
-//                     ),
-
-//                     TextButton(
-//                       onPressed: () {
-//                         Navigator.push(
-//                           context,
-//                           MaterialPageRoute(
-//                               builder: (_) => const SignupPage()),
-//                         );
-//                       },
-//                       child: const Text("Create Account"),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }

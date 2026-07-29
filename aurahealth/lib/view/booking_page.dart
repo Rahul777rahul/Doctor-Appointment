@@ -121,27 +121,54 @@ class _BookingPageState extends State<BookingPage> {
   }
 
   /// MODERN CARD
-  Widget bookingCard(Map<String, String> item, int index) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 8,
-          ),
-        ],
-      ),
+  Widget bookingCard(
+  Map<String, String> item,
+  int index,
+) {
+  return Container(
+    margin: const EdgeInsets.symmetric(
+      horizontal: 15,
+      vertical: 8,
+    ),
+    decoration: BoxDecoration(
+      color: isDarkMode
+          ? Colors.grey.shade50
+          : Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(.08),
+          blurRadius: 15,
+          offset: const Offset(0, 5),
+        ),
+      ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(18),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: Colors.lightBlue,
-            child: Text(
-              "${index + 1}",
-              style: const TextStyle(color: Colors.white),
+
+          Container(
+            width: 55,
+            height: 55,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xff2563EB),
+                  Color(0xff06B6D4),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                "${index + 1}",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
             ),
           ),
 
@@ -149,82 +176,174 @@ class _BookingPageState extends State<BookingPage> {
 
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
               children: [
+
                 Text(
-                  item["doctor"]!,
+                  item["doctor"] ?? "",
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                const SizedBox(height: 8),
+
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_today,
+                      size: 16,
+                      color: Colors.blue,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(item["date"] ?? ""),
+                  ],
+                ),
+
                 const SizedBox(height: 5),
-                Text("${item["date"]} • ${item["time"]}"),
+
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.access_time,
+                      size: 16,
+                      color: Colors.green,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(item["time"] ?? ""),
+                  ],
+                ),
               ],
             ),
           ),
 
           PopupMenuButton(
+            icon: const Icon(
+              Icons.more_vert_rounded,
+            ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius:
+                  BorderRadius.circular(15),
             ),
             itemBuilder: (context) => [
               const PopupMenuItem(
                 value: "view",
-                child: Text("View"),
+                child: Row(
+                  children: [
+                    Icon(Icons.visibility),
+                    SizedBox(width: 8),
+                    Text("View"),
+                  ],
+                ),
               ),
               const PopupMenuItem(
                 value: "delete",
-                child: Text(
-                  "Delete",
-                  style: TextStyle(color: Colors.red),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete,
+                      color: Colors.red,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      "Delete",
+                      style: TextStyle(
+                        color: Colors.red,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
             onSelected: (value) {
               if (value == "view") {
                 viewBooking(item);
-              } else if (value == "delete") {
+              } else {
                 deleteBooking(index);
               }
             },
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: isDarkMode
-          ? Colors.grey.shade900
-          : Colors.lightBlue.shade50,
+    ? const Color(0xff0F172A)
+    : const Color(0xffF8FAFC),
 
       appBar: AppBar(
-        
-        backgroundColor: Colors.lightBlue,
-        title: const Text("My Bookings"),
+  elevation: 0,
+  centerTitle: true,
+  backgroundColor: Colors.transparent,
+  flexibleSpace: Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          Color(0xff2563EB),
+          Color(0xff06B6D4),
+        ],
       ),
+    ),
+  ),
+  title: const Text(
+    "My Bookings",
+    style: TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+      fontSize: 22,
+    ),
+  ),
+),
 
       body: bookingList.isEmpty
           ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(
-                    Icons.calendar_month,
-                    size: 80,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    "No Bookings Yet",
-                    style: TextStyle(fontSize: 18),
-                  ),
-                ],
-              ),
-            )
+  child: Container(
+    margin: const EdgeInsets.all(25),
+    padding: const EdgeInsets.all(25),
+    decoration: BoxDecoration(
+      color: isDarkMode
+          ? Colors.grey.shade50
+          : Colors.white,
+      borderRadius: BorderRadius.circular(25),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(.08),
+          blurRadius: 15,
+        ),
+      ],
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: const [
+        Icon(
+          Icons.calendar_month_rounded,
+          size: 90,
+          color: Color(0xff2563EB),
+        ),
+        SizedBox(height: 15),
+        Text(
+          "No Bookings Yet",
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: 8),
+        Text(
+          "Book your first appointment with a doctor",
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  ),
+)
           : ListView.builder(
               itemCount: bookingList.length,
               itemBuilder: (context, index) {
